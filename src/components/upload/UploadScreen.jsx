@@ -1,9 +1,14 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { BookOpen, Layers, ShieldCheck } from 'lucide-react';
 import DropZone from './DropZone.jsx';
 import FileCard from './FileCard.jsx';
 import BookPreview from './BookPreview.jsx';
+import PageSkeletons from './PageSkeletons.jsx';
+import { PREVIEW_PAGE_COUNT } from '../../utils/pdfUtils.js';
+
+// pdf.js is large, so it only downloads once a PDF has been accepted.
+const PdfPagePreview = lazy(() => import('./PdfPagePreview.jsx'));
 
 const PROMISES = [
   { icon: ShieldCheck, text: 'Private by design. Your file never leaves this device.' },
@@ -13,7 +18,7 @@ const PROMISES = [
 
 export default function UploadScreen({ pdf }) {
   const inputRef = useRef(null);
-  const { status, source, error, pendingName, loadFile, fail, reset } = pdf;
+  const { status, source, error, pendingName, doc, loadFile, fail, reset, onDocumentProgress, onDocumentLoaded, onDocumentError } = pdf;
 
   // Stop the browser from navigating to a PDF that is dropped outside the drop zone.
   useEffect(() => {
@@ -32,13 +37,25 @@ export default function UploadScreen({ pdf }) {
 
   const handleFile = useCallback(
     async (file) => {
-      const wasReplacing = status === 'ready';
       const result = await loadFile(file);
-      if (result.aborted) return;
-      if (result.ok) toast.success(wasReplacing ? 'PDF replaced' : 'PDF ready', { description: result.source.name });
-      else toast.error('Couldn’t open that file');
+      if (!result.ok && !result.aborted) toast.error('Couldn’t open that file');
     },
-    [loadFile, status],
+    [loadFile],
+  );
+
+  const handleDocumentLoaded = useCallback(
+    async (sourceId, pdfProxy) => {
+      const info = await onDocumentLoaded(sourceId, pdfProxy);
+      if (info) toast.success('PDF ready', { description: `${info.numPages} ${info.numPages === 1 ? 'page' : 'pages'}` });
+    },
+    [onDocumentLoaded],
+  );
+
+  const handleDocumentError = useCallback(
+    (sourceId, loadError) => {
+      if (onDocumentError(sourceId, loadError)) toast.error('Couldn’t open that PDF');
+    },
+    [onDocumentError],
   );
 
   const handleReject = useCallback(
@@ -56,6 +73,7 @@ export default function UploadScreen({ pdf }) {
   };
 
   return (
+    <>
     <section className="mx-auto grid w-full max-w-7xl items-center gap-12 px-5 pb-20 pt-4 sm:px-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-8 lg:pt-8">
       <div>
         <h1 className="display text-[clamp(3rem,6.4vw,5.6rem)] text-ink">
@@ -69,7 +87,7 @@ export default function UploadScreen({ pdf }) {
 
         <div className="mt-11 max-w-[34rem]">
           {status === 'ready' && source ? (
-            <FileCard source={source} onReplace={openPicker} onRemove={reset} />
+            <FileCard source={source} doc={doc} onReplace={openPicker} onRemove={reset} />
           ) : (
             <DropZone
               status={status}
@@ -106,5 +124,30 @@ export default function UploadScreen({ pdf }) {
         onChange={handleInputChange}
       />
     </section>
+
+    {status === 'ready' && source && (
+      <section aria-labelledby="pages-heading" className="mx-auto w-full max-w-7xl px-5 pb-24 sm:px-8">
+        <div className="mb-8 border-t border-line pt-10">
+          <h2 id="pages-heading" className="serif-title text-3xl text-ink">
+            First pages
+          </h2>
+          <p className="mt-1.5 text-ink-2">
+            {doc.numPages
+              ? `Showing ${Math.min(doc.numPages, PREVIEW_PAGE_COUNT)} of ${doc.numPages} pages, drawn straight from your PDF.`
+              : 'Drawing the first pages of your PDF.'}
+          </p>
+        </div>
+        <Suspense fallback={<PageSkeletons count={PREVIEW_PAGE_COUNT} />}>
+          <PdfPagePreview
+            source={source}
+            numPages={doc.numPages}
+            onProgress={onDocumentProgress}
+            onLoaded={handleDocumentLoaded}
+            onError={handleDocumentError}
+          />
+        </Suspense>
+      </section>
+    )}
+    </>
   );
 }

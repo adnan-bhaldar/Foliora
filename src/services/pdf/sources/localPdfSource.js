@@ -41,8 +41,10 @@ async function hasPdfSignature(file) {
 }
 
 /**
- * Turns a local descriptor { type: 'local', name, source: File } into a validated
- * standardized document source. Phase 2 will add object URL creation and cleanup here.
+ * Turns a local descriptor { type: 'local', name, source: File } into a standardized,
+ * validated document source: { origin, name, size, lastModified, fileUrl, release }.
+ * The reader only ever sees fileUrl, so it never needs to know a File was involved.
+ * Call release() when the document is no longer needed to free the object URL.
  */
 export async function acquireLocalPdf(descriptor) {
   const file = descriptor.source;
@@ -56,11 +58,13 @@ export async function acquireLocalPdf(descriptor) {
     );
   }
 
+  const fileUrl = URL.createObjectURL(file);
   return {
-    type: 'local',
+    origin: 'local',
     name: file.name,
-    source: file,
     size: file.size,
     lastModified: file.lastModified,
+    fileUrl,
+    release: () => URL.revokeObjectURL(fileUrl),
   };
 }

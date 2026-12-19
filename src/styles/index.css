@@ -23,44 +23,44 @@
 
 :root {
   color-scheme: light;
-  --bg: #efe8da;
-  --bg-2: #e6dcc9;
-  --surface: #f8f3e9;
-  --surface-2: #fdfbf7;
-  --ink: #1d1914;
-  --ink-2: #51493e;
-  --ink-3: #6b6256;
-  --line: rgb(29 25 20 / 0.13);
-  --line-strong: rgb(29 25 20 / 0.28);
-  --accent: #7d4a1f;
-  --accent-ink: #fff8ec;
-  --accent-soft: rgb(125 74 31 / 0.12);
+  --bg: #e8ece9;
+  --bg-2: #dbe3df;
+  --surface: #f3f6f3;
+  --surface-2: #fbfcfa;
+  --ink: #121915;
+  --ink-2: #44504a;
+  --ink-3: #5c6862;
+  --line: rgb(18 25 21 / 0.13);
+  --line-strong: rgb(18 25 21 / 0.28);
+  --accent: #0d5c4b;
+  --accent-ink: #effaf5;
+  --accent-soft: rgb(13 92 75 / 0.11);
   --danger: #a63a26;
-  --glow: rgb(214 160 96 / 0.34);
-  --glow-2: rgb(122 74 34 / 0.12);
+  --glow: rgb(78 170 142 / 0.3);
+  --glow-2: rgb(13 92 75 / 0.13);
   --grain: 0.07;
   --grain-blend: multiply;
-  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 24px 48px -24px rgb(60 38 16 / 0.35), 0 2px 6px rgb(60 38 16 / 0.08);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 24px 48px -24px rgb(8 40 30 / 0.35), 0 2px 6px rgb(8 40 30 / 0.08);
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0f0d0b;
-  --bg-2: #15120f;
-  --surface: #1a1713;
-  --surface-2: #211d18;
-  --ink: #f2ebdf;
-  --ink-2: #c0b6a7;
-  --ink-3: #9b9183;
-  --line: rgb(242 235 223 / 0.11);
-  --line-strong: rgb(242 235 223 / 0.26);
-  --accent: #d9aa70;
-  --accent-ink: #1b1209;
-  --accent-soft: rgb(217 170 112 / 0.14);
+  --bg: #0a0f0d;
+  --bg-2: #0f1512;
+  --surface: #131a17;
+  --surface-2: #19221e;
+  --ink: #eef3f0;
+  --ink-2: #b4c0ba;
+  --ink-3: #8fa098;
+  --line: rgb(238 243 240 / 0.11);
+  --line-strong: rgb(238 243 240 / 0.26);
+  --accent: #6fd3b3;
+  --accent-ink: #06150f;
+  --accent-soft: rgb(111 211 179 / 0.14);
   --danger: #f0816d;
-  --glow: rgb(217 170 112 / 0.2);
-  --glow-2: rgb(125 74 31 / 0.22);
+  --glow: rgb(63 170 138 / 0.2);
+  --glow-2: rgb(13 92 75 / 0.26);
   --grain: 0.09;
   --grain-blend: screen;
   --shadow-card: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 30px 60px -28px rgb(0 0 0 / 0.85), 0 2px 8px rgb(0 0 0 / 0.4);
@@ -160,7 +160,7 @@ body {
   opacity: 0.85;
 }
 
-.paper-stack > * {
+.paper-stack>* {
   position: relative;
   z-index: 1;
 }
@@ -263,6 +263,7 @@ body {
     transform: scale(0.9);
     opacity: 1;
   }
+
   to {
     transform: scale(1.5);
     opacity: 0;
@@ -293,6 +294,7 @@ body {
   from {
     transform: translateX(-110%);
   }
+
   to {
     transform: translateX(260%);
   }
@@ -312,6 +314,7 @@ body {
     opacity: 0;
     transform: translateY(10px) scale(0.985);
   }
+
   to {
     opacity: 1;
     transform: none;
@@ -331,11 +334,78 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------- Determinate progress ---------- */
+.progress-bar {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--accent-soft);
+}
+
+.progress-bar>span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.3s var(--ease);
+}
+
+/* ---------- Rendered PDF pages ---------- */
+.pdf-sheet {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 3px 7px 7px 3px;
+  background: #fdfbf7;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 20px 32px -20px rgb(5 30 22 / 0.55), 0 2px 5px rgb(5 30 22 / 0.12);
+}
+
+.pdf-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 14px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.1), transparent);
+}
+
+.pdf-sheet .react-pdf__Page {
+  width: 100%;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  background: #fdfbf7 !important;
+}
+
+.pdf-sheet canvas {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+}
+
+.pdf-skeleton {
+  aspect-ratio: 1 / 1.414;
+  background-color: var(--surface-2);
+  background-image: linear-gradient(100deg, transparent 30%, rgb(128 128 128 / 0.14) 50%, transparent 70%);
+  background-size: 220% 100%;
+  animation: shimmer 1.5s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 120% 0;
+  }
+
+  to {
+    background-position: -120% 0;
   }
 }

@@ -1,0 +1,22 @@
+/*
+  Self-hosted variable fonts (no Google Fonts request, works offline).
+  Newsreader  -> book and editorial headings (serif, optical sizing)
+  Instrument Sans -> interface text
+*/
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+@import '@fontsource-variable/instrument-sans/index.css';
+
+/*
+  Using your OWN font file instead? Drop the .woff2 into src/assets/fonts/ and add:
+
+  @font-face {
+    font-family: 'My Custom Font';
+    src: url('../assets/fonts/my-font.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  then change --font-serif or --font-sans in index.css to 'My Custom Font'.
+*/

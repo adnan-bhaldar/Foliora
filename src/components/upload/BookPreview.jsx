@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import BookCover from '../reader/BookCover.jsx';
+import HeroCover from './HeroCover.jsx';
 
 export default function BookPreview() {
   const stageRef = useRef(null);
@@ -38,7 +38,7 @@ export default function BookPreview() {
           <div className="book-face book-edge" />
           <div className="book-face book-top" />
           <div className="book-face book-bottom" />
-          <BookCover />
+          <HeroCover />
         </div>
         <div className="book-shadow" />
       </div>

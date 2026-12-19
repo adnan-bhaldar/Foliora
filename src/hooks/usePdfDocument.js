@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { describePdfLoadError, openDocumentSource } from '../services/pdf/pdfDocumentService.js';
 import { PdfSourceError } from '../services/pdf/sources/localPdfSource.js';
 
-const EMPTY_DOC = { status: 'idle', progress: null, numPages: null, title: null, author: null };
+const EMPTY_DOC = { status: 'idle', progress: null, numPages: null, pageAspect: null, title: null, author: null };
 const INITIAL_STATE = { status: 'idle', source: null, error: null, pendingName: null, doc: EMPTY_DOC };
 
 const cleanText = (value) => (typeof value === 'string' && value.trim() ? value.trim().slice(0, 160) : null);
@@ -87,7 +87,17 @@ export function usePdfDocument() {
   const onDocumentLoaded = useCallback(
     async (sourceId, pdf) => {
       if (sourceRef.current?.id !== sourceId) return null;
-      patchDoc(sourceId, { status: 'loaded', progress: 1, numPages: pdf.numPages });
+      // The first page sets the proportions of the whole book.
+      let pageAspect = 1 / 1.414;
+      try {
+        const firstPage = await pdf.getPage(1);
+        const viewport = firstPage.getViewport({ scale: 1 });
+        pageAspect = Math.min(2.5, Math.max(0.4, viewport.width / viewport.height));
+      } catch {
+        /* fall back to A4 proportions */
+      }
+      if (sourceRef.current?.id !== sourceId) return null;
+      patchDoc(sourceId, { status: 'loaded', progress: 1, numPages: pdf.numPages, pageAspect });
 
       let title = null;
       let author = null;

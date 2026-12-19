@@ -1,13 +1,8 @@
-// Closed hardcover used on the upload screen. The reader reuses it in Phase 3.
-export default function BookCover() {
+// Hardcover trim drawn over the first and last pages: cloth board edge, hinge groove and sheen.
+export default function BookCover({ side }) {
   return (
-    <div className="book-front book-face">
-      <div className="book-frame" />
-      <div className="book-title">
-        <p className="book-name foil">Foliora</p>
-        <div className="book-line" />
-        <p className="book-tag foil">Read beyond the page.</p>
-      </div>
+    <div className="cover-trim" data-side={side} aria-hidden="true">
+      <span className="cover-trim__hinge" />
     </div>
   );
 }

@@ -4,11 +4,10 @@ import { BookOpen, Layers, ShieldCheck } from 'lucide-react';
 import DropZone from './DropZone.jsx';
 import FileCard from './FileCard.jsx';
 import BookPreview from './BookPreview.jsx';
-import PageSkeletons from './PageSkeletons.jsx';
-import { PREVIEW_PAGE_COUNT } from '../../utils/pdfUtils.js';
+import { BookSkeleton } from '../reader/PageLoader.jsx';
 
-// pdf.js is large, so it only downloads once a PDF has been accepted.
-const PdfPagePreview = lazy(() => import('./PdfPagePreview.jsx'));
+// pdf.js and the page-flip engine are large, so they only download once a PDF has been accepted.
+const BookReader = lazy(() => import('../reader/BookReader.jsx'));
 
 const PROMISES = [
   { icon: ShieldCheck, text: 'Private by design. Your file never leaves this device.' },
@@ -18,6 +17,7 @@ const PROMISES = [
 
 export default function UploadScreen({ pdf }) {
   const inputRef = useRef(null);
+  const readerRef = useRef(null);
   const { status, source, error, pendingName, doc, loadFile, fail, reset, onDocumentProgress, onDocumentLoaded, onDocumentError } = pdf;
 
   // Stop the browser from navigating to a PDF that is dropped outside the drop zone.
@@ -46,7 +46,12 @@ export default function UploadScreen({ pdf }) {
   const handleDocumentLoaded = useCallback(
     async (sourceId, pdfProxy) => {
       const info = await onDocumentLoaded(sourceId, pdfProxy);
-      if (info) toast.success('PDF ready', { description: `${info.numPages} ${info.numPages === 1 ? 'page' : 'pages'}` });
+      if (!info) return;
+      toast.success('PDF ready', { description: `${info.numPages} ${info.numPages === 1 ? 'page' : 'pages'}` });
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      requestAnimationFrame(() =>
+        readerRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }),
+      );
     },
     [onDocumentLoaded],
   );
@@ -126,21 +131,21 @@ export default function UploadScreen({ pdf }) {
     </section>
 
     {status === 'ready' && source && (
-      <section aria-labelledby="pages-heading" className="mx-auto w-full max-w-7xl px-5 pb-24 sm:px-8">
-        <div className="mb-8 border-t border-line pt-10">
-          <h2 id="pages-heading" className="serif-title text-3xl text-ink">
-            First pages
+      <section
+        ref={readerRef}
+        aria-labelledby="book-heading"
+        className="mx-auto w-full max-w-7xl scroll-mt-4 px-5 pb-24 sm:px-8"
+      >
+        <div className="border-t border-line pt-10 text-center">
+          <h2 id="book-heading" className="serif-title text-3xl text-ink">
+            Your book
           </h2>
-          <p className="mt-1.5 text-ink-2">
-            {doc.numPages
-              ? `Showing ${Math.min(doc.numPages, PREVIEW_PAGE_COUNT)} of ${doc.numPages} pages, drawn straight from your PDF.`
-              : 'Drawing the first pages of your PDF.'}
-          </p>
+          <p className="mt-1.5 text-ink-2">Drag a page corner, or click the edge of a page, to turn it.</p>
         </div>
-        <Suspense fallback={<PageSkeletons count={PREVIEW_PAGE_COUNT} />}>
-          <PdfPagePreview
+        <Suspense fallback={<BookSkeleton />}>
+          <BookReader
             source={source}
-            numPages={doc.numPages}
+            doc={doc}
             onProgress={onDocumentProgress}
             onLoaded={handleDocumentLoaded}
             onError={handleDocumentError}

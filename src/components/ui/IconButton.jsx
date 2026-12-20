@@ -1,8 +1,8 @@
 import Tooltip from './Tooltip.jsx';
 
-export default function IconButton({ label, icon: Icon, side, className = '', ...props }) {
+export default function IconButton({ label, icon: Icon, side, align, className = '', ...props }) {
   return (
-    <Tooltip label={label} side={side}>
+    <Tooltip label={label} side={side} align={align}>
       <button
         type="button"
         aria-label={label}

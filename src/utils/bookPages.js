@@ -34,3 +34,18 @@ export function getFlipTarget(current, forward, lastIndex, isPortrait) {
   if (current <= 1) return 0;
   return current >= lastIndex ? Math.max(lastIndex - 2, 0) : current - 2;
 }
+
+/**
+ * Describes which PDF pages are showing, e.g. "Page 4" or "Pages 4\u20135".
+ * Blank endpapers have no PDF page number, so they are left out.
+ */
+export function describePageRange(pages, index, isPortrait) {
+  const visible = [pages[index]];
+  const showsSpread = !isPortrait && index > 0 && index < pages.length - 1;
+  if (showsSpread) visible.push(pages[index + 1]);
+
+  const numbers = visible.filter((page) => page?.type === 'pdf').map((page) => page.pageNumber);
+  if (numbers.length === 0) return 'Blank page';
+  if (numbers.length === 1) return `Page ${numbers[0]}`;
+  return `Pages ${numbers[0]}\u2013${numbers[numbers.length - 1]}`;
+}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 const STAGE_PADDING_X = 40;
-const STAGE_PADDING_Y = 72;
+const STAGE_PADDING_Y = 150; // leaves room under the book for the floating toolbar
 const SINGLE_PAGE_BREAKPOINT = 720;
 const MAX_PAGE_WIDTH = 600;
 const RESIZE_DEBOUNCE_MS = 160;

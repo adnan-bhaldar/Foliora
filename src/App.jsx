@@ -18,7 +18,7 @@ export default function App() {
       </main>
       <Footer />
       <Toaster
-        position="bottom-center"
+        position="top-center"
         theme={theme.theme}
         toastOptions={{
           style: {

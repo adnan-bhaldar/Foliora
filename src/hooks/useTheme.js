@@ -38,5 +38,7 @@ export function useTheme() {
     [theme],
   );
 
-  return { theme, choose };
+  const toggle = useCallback(() => choose(theme === 'dark' ? 'light' : 'dark'), [choose, theme]);
+
+  return { theme, choose, toggle };
 }

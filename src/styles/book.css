@@ -189,7 +189,7 @@
   display: grid;
   place-items: center;
   width: 100%;
-  height: clamp(520px, 84vh, 960px);
+  height: clamp(540px, calc(100dvh - 170px), 940px);
 }
 
 .reader-enter {
@@ -489,4 +489,49 @@
 
 .book-page[data-density='hard'] .book-page__sheet::after {
   display: none;
+}
+
+
+/* =====================================================================
+   Floating toolbar (Phase 5)
+   ===================================================================== */
+.reader-toolbar {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  transform: translateX(-50%);
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+  background: var(--surface-2);
+  box-shadow: var(--shadow-card);
+  white-space: nowrap;
+}
+
+.reader-toolbar__label {
+  min-width: 9.5rem;
+  margin: 0;
+  padding: 0 0.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.reader-toolbar__divider {
+  width: 1px;
+  height: 1.5rem;
+  margin: 0 0.25rem;
+  background: var(--line-strong);
+}
+
+@media (max-width: 520px) {
+  .reader-toolbar__label {
+    min-width: 7.5rem;
+    padding: 0 0.25rem;
+    font-size: 0.8125rem;
+  }
 }

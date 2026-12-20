@@ -3,18 +3,21 @@ import HTMLFlipBook from 'react-pageflip';
 import { Document } from 'react-pdf';
 import { PDF_DOCUMENT_OPTIONS } from '../../services/pdf/pdfWorker.js';
 import { useBookDimensions } from '../../hooks/useBookDimensions.js';
-import { buildBookPages, getFlipTarget } from '../../utils/bookPages.js';
+import { buildBookPages, describePageRange, getFlipTarget } from '../../utils/bookPages.js';
 import { buildPaperStack } from '../../utils/bookStack.js';
 import BookPage from './BookPage.jsx';
+import BookToolbar from './BookToolbar.jsx';
 import { BookSkeleton } from './PageLoader.jsx';
 
 // One page turn takes this long. The book's slide and shadows are timed to match.
 const FLIP_MS = 1000;
 
-function BookStage({ numPages, pageAspect }) {
+function BookStage({ numPages, pageAspect, onChangePdf }) {
   const stageRef = useRef(null);
   const flipRef = useRef(null);
   const stackTimer = useRef(0);
+  // Set when the toolbar jumps somewhere the turn logic can't infer (Close Book).
+  const forcedTarget = useRef(null);
   // settled: the page the book is resting on. target: where it is heading while a page is turning.
   const [settledIndex, setSettledIndex] = useState(0);
   const [targetIndex, setTargetIndex] = useState(null);
@@ -45,8 +48,9 @@ function BookStage({ numPages, pageAspect }) {
       if (event.data === 'flipping') {
         // A click or a Previous/Next button started the turn.
         const forward = flip.getRender().getDirection() === 0;
-        beginTurn(getFlipTarget(flip.getCurrentPageIndex(), forward, lastIndex, isPortrait));
+        beginTurn(forcedTarget.current ?? getFlipTarget(flip.getCurrentPageIndex(), forward, lastIndex, isPortrait));
       } else if (event.data === 'read') {
+        forcedTarget.current = null;
         // Back at rest. If a drag was let go without turning, this undoes the early move.
         clearTimeout(stackTimer.current);
         const resting = flip.getCurrentPageIndex();
@@ -83,6 +87,46 @@ function BookStage({ numPages, pageAspect }) {
 
   const pageIndex = targetIndex ?? settledIndex;
 
+  // Toolbar state: the book is the single source of truth, the buttons only ask it to turn.
+  const canPrev = pageIndex > 0;
+  const canNext = pageIndex < lastIndex;
+  const pageLabel = describePageRange(pages, pageIndex, isPortrait);
+
+  const goNext = useCallback(() => flipRef.current?.pageFlip()?.flipNext(), []);
+  const goPrev = useCallback(() => flipRef.current?.pageFlip()?.flipPrev(), []);
+  // Turns back to the front cover with one closing motion.
+  const closeBook = useCallback(() => {
+    const flip = flipRef.current?.pageFlip();
+    if (!flip) return;
+    forcedTarget.current = 0;
+    beginTurn(0);
+    flip.flip(0);
+    // If the engine declined (for example, it was busy), undo the early move.
+    if (flip.getState() !== 'flipping') {
+      forcedTarget.current = null;
+      setTargetIndex(null);
+    }
+  }, [beginTurn]);
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) {
+        return;
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        goNext();
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        goPrev();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [goNext, goPrev]);
+
   const closedFront = !isPortrait && pageIndex === 0;
   const closedBack = !isPortrait && pageIndex === lastIndex;
   const isOpen = !isPortrait && !closedFront && !closedBack;
@@ -112,7 +156,7 @@ function BookStage({ numPages, pageAspect }) {
       ref={stageRef}
       className="reader"
       role="group"
-      aria-label="Interactive book. Drag a page corner or click a page to turn it."
+      aria-label="Interactive book. Drag a page corner, click a page, or use the arrow keys to turn it."
     >
       {pageWidth > 0 && (
         <div className="reader-enter">
@@ -168,11 +212,25 @@ function BookStage({ numPages, pageAspect }) {
           </div>
         </div>
       )}
+
+      {pageWidth > 0 && (
+        <BookToolbar
+          label={pageLabel}
+          total={numPages}
+          canPrev={canPrev}
+          canNext={canNext}
+          canClose={canPrev}
+          onPrev={goPrev}
+          onNext={goNext}
+          onClose={closeBook}
+          onChangePdf={onChangePdf}
+        />
+      )}
     </div>
   );
 }
 
-export default function BookReader({ source, doc, onProgress, onLoaded, onError }) {
+export default function BookReader({ source, doc, onProgress, onLoaded, onError, onChangePdf }) {
   return (
     <Document
       key={source.id}
@@ -186,7 +244,7 @@ export default function BookReader({ source, doc, onProgress, onLoaded, onError 
       noData={null}
     >
       {doc.numPages && doc.pageAspect ? (
-        <BookStage numPages={doc.numPages} pageAspect={doc.pageAspect} />
+        <BookStage numPages={doc.numPages} pageAspect={doc.pageAspect} onChangePdf={onChangePdf} />
       ) : (
         <BookSkeleton />
       )}

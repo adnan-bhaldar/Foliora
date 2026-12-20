@@ -1,4 +1,4 @@
-import ThemeToggle from '../ui/ThemeToggle.jsx';
+import ThemeButton from '../ui/ThemeButton.jsx';
 
 function LogoMark() {
   return (
@@ -23,7 +23,7 @@ export default function Header({ theme }) {
         <LogoMark />
         <span className="serif-title text-[1.7rem] leading-none text-ink">Foliora</span>
       </a>
-      <ThemeToggle theme={theme.theme} onChange={theme.choose} />
+      <ThemeButton theme={theme.theme} onToggle={theme.toggle} />
     </header>
   );
 }

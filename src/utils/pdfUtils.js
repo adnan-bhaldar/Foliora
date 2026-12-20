@@ -16,3 +16,4 @@ export function formatDate(timestamp) {
 export function stripPdfExtension(name) {
   return name.replace(/\.pdf$/i, '');
 }
+

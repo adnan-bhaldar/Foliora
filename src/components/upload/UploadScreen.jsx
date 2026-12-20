@@ -79,80 +79,80 @@ export default function UploadScreen({ pdf }) {
 
   return (
     <>
-    <section className="mx-auto grid w-full max-w-7xl items-center gap-12 px-5 pb-20 pt-4 sm:px-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-8 lg:pt-8">
-      <div>
-        <h1 className="display text-[clamp(3rem,6.4vw,5.6rem)] text-ink">
-          Read beyond
-          <br />
-          the page.
-        </h1>
-        <p className="mt-6 max-w-[34rem] text-[1.0625rem] leading-relaxed text-ink-2">
-          Drop in any PDF and Foliora binds it into a hardcover book that opens, turns and rests like the real thing.
-        </p>
+      <section className="mx-auto grid w-full max-w-7xl items-center gap-12 px-5 pb-20 pt-4 sm:px-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-8 lg:pt-8">
+        <div>
+          <h1 className="display text-[clamp(3rem,6.4vw,5.6rem)] text-ink">
+            Read beyond
+            <br />
+            the page.
+          </h1>
+          <p className="mt-6 max-w-[34rem] text-[1.0625rem] leading-relaxed text-ink-2">
+            Drop in any PDF and Foliora binds it into a hardcover book that opens, turns and rests like the real thing.
+          </p>
 
-        <div className="mt-11 max-w-[34rem]">
-          {status === 'ready' && source ? (
-            <FileCard source={source} doc={doc} onReplace={openPicker} onRemove={reset} />
-          ) : (
-            <DropZone
-              status={status}
-              error={error}
-              pendingName={pendingName}
-              onFile={handleFile}
-              onReject={handleReject}
-              onBrowse={openPicker}
-            />
-          )}
+          <div className="mt-11 max-w-[34rem]">
+            {status === 'ready' && source ? (
+              <FileCard source={source} doc={doc} onReplace={openPicker} onRemove={reset} />
+            ) : (
+              <DropZone
+                status={status}
+                error={error}
+                pendingName={pendingName}
+                onFile={handleFile}
+                onReject={handleReject}
+                onBrowse={openPicker}
+              />
+            )}
+          </div>
+
+          <ul className="mt-14 grid max-w-[34rem] gap-4">
+            {PROMISES.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-start gap-3 text-[0.95rem] leading-relaxed text-ink-2">
+                <Icon aria-hidden="true" className="mt-0.5 h-[18px] w-[18px] flex-none text-accent" strokeWidth={1.6} />
+                {text}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <ul className="mt-14 grid max-w-[34rem] gap-4">
-          {PROMISES.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-start gap-3 text-[0.95rem] leading-relaxed text-ink-2">
-              <Icon aria-hidden="true" className="mt-0.5 h-[18px] w-[18px] flex-none text-accent" strokeWidth={1.6} />
-              {text}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="hidden lg:block">
-        <BookPreview />
-      </div>
-
-      <input
-        ref={inputRef}
-        type="file"
-        accept="application/pdf,.pdf"
-        className="sr-only"
-        tabIndex={-1}
-        aria-hidden="true"
-        onChange={handleInputChange}
-      />
-    </section>
-
-    {status === 'ready' && source && (
-      <section
-        ref={readerRef}
-        aria-labelledby="book-heading"
-        className="mx-auto w-full max-w-7xl scroll-mt-4 px-5 pb-24 sm:px-8"
-      >
-        <div className="border-t border-line pt-10 text-center">
-          <h2 id="book-heading" className="serif-title text-3xl text-ink">
-            Your book
-          </h2>
-          <p className="mt-1.5 text-ink-2">Drag a page corner, or click the edge of a page, to turn it.</p>
+        <div className="hidden lg:block">
+          <BookPreview />
         </div>
-        <Suspense fallback={<BookSkeleton />}>
-          <BookReader
-            source={source}
-            doc={doc}
-            onProgress={onDocumentProgress}
-            onLoaded={handleDocumentLoaded}
-            onError={handleDocumentError}
-          />
-        </Suspense>
+
+        <input
+          ref={inputRef}
+          type="file"
+          accept="application/pdf,.pdf"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={handleInputChange}
+        />
       </section>
-    )}
+
+      {status === 'ready' && source && (
+        <section
+          ref={readerRef}
+          aria-labelledby="book-heading"
+          className="mx-auto w-full max-w-7xl scroll-mt-4 px-5 pb-24 sm:px-8"
+        >
+          <div className="border-t border-line pt-10 text-center">
+            <h2 id="book-heading" className="serif-title text-3xl text-ink">
+              Your book
+            </h2>
+            <p className="mt-1.5 text-ink-2">Drag a page corner, or click a page, to turn it.</p>
+          </div>
+          <Suspense fallback={<BookSkeleton />}>
+            <BookReader
+              source={source}
+              doc={doc}
+              onProgress={onDocumentProgress}
+              onLoaded={handleDocumentLoaded}
+              onError={handleDocumentError}
+            />
+          </Suspense>
+        </section>
+      )}
     </>
   );
 }

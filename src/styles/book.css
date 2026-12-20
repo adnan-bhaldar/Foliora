@@ -211,7 +211,7 @@
 
 .reader-book {
   position: relative;
-  transition: transform 0.8s var(--ease);
+  transition: transform var(--flip-ms, 1000ms) cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 
 .reader-flip {
@@ -228,7 +228,7 @@
   border-radius: 9999px;
   background: radial-gradient(closest-side, rgb(4 28 20 / 0.5), transparent);
   filter: blur(10px);
-  transition: left 0.8s var(--ease), width 0.8s var(--ease);
+  transition: left var(--flip-ms, 1000ms) cubic-bezier(0.45, 0.05, 0.25, 1), width var(--flip-ms, 1000ms) cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 
 :root[data-theme='dark'] .reader-floor {
@@ -441,4 +441,52 @@
 .cover-trim[data-side='back'] .cover-trim__hinge {
   right: 5%;
   transform: scaleX(-1);
+}
+
+
+/* =====================================================================
+   Page physics (Phase 4)
+   ===================================================================== */
+.reader-flip {
+  cursor: grab;
+}
+
+.reader-flip:active {
+  cursor: grabbing;
+}
+
+/*
+  The cover is a rigid board, so its shadow is a soft cast shadow on the table.
+  Blur and fade the ends so it never shows as a hard-edged grey block.
+*/
+.stf__hardShadow,
+.stf__hardInnerShadow {
+  filter: blur(7px);
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+/* a hairline of thickness along the free edge of every loose page */
+.book-page__sheet::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  pointer-events: none;
+}
+
+.book-page__sheet[data-side='right']::after {
+  right: 0;
+  background: linear-gradient(270deg, rgb(90 70 30 / 0.3), rgb(90 70 30 / 0.07) 60%, transparent);
+}
+
+.book-page__sheet[data-side='left']::after {
+  left: 0;
+  background: linear-gradient(90deg, rgb(90 70 30 / 0.3), rgb(90 70 30 / 0.07) 60%, transparent);
+}
+
+.book-page[data-density='hard'] .book-page__sheet::after {
+  display: none;
 }

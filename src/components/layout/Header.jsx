@@ -23,7 +23,7 @@ export default function Header({ theme }) {
         <LogoMark />
         <span className="serif-title text-[1.7rem] leading-none text-ink">Foliora</span>
       </a>
-      <ThemeToggle preference={theme.preference} onChange={theme.choose} />
+      <ThemeToggle theme={theme.theme} onChange={theme.choose} />
     </header>
   );
 }

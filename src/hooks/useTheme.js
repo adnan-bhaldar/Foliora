@@ -1,42 +1,42 @@
 import { useCallback, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { runThemeTransition } from '../utils/themeTransition.js';
 
 const STORAGE_KEY = 'foliora-theme';
-const DARK_QUERY = '(prefers-color-scheme: dark)';
 
-function readPreference() {
+// First visit: follow the device once. After that the saved choice wins.
+function readInitialTheme() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
+    if (stored === 'light' || stored === 'dark') return stored;
   } catch {
-    return 'system';
+    /* storage blocked: fall through to the device setting */
   }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 export function useTheme() {
-  const [preference, setPreference] = useState(readPreference);
-  const [systemDark, setSystemDark] = useState(() => window.matchMedia(DARK_QUERY).matches);
+  const [theme, setTheme] = useState(readInitialTheme);
 
   useEffect(() => {
-    const query = window.matchMedia(DARK_QUERY);
-    const onChange = (event) => setSystemDark(event.matches);
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-  }, []);
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
-  const resolved = preference === 'system' ? (systemDark ? 'dark' : 'light') : preference;
+  const choose = useCallback(
+    (next) => {
+      if (next === theme) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        /* storage blocked: the choice still applies for this session */
+      }
+      runThemeTransition(next === 'dark' ? 'forward' : 'back', () => {
+        document.documentElement.dataset.theme = next;
+        flushSync(() => setTheme(next));
+      });
+    },
+    [theme],
+  );
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = resolved;
-  }, [resolved]);
-
-  const choose = useCallback((next) => {
-    setPreference(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      /* storage blocked: the choice still applies for this session */
-    }
-  }, []);
-
-  return { preference, resolved, choose };
+  return { theme, choose };
 }

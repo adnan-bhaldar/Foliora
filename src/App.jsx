@@ -19,7 +19,7 @@ export default function App() {
       <Footer />
       <Toaster
         position="bottom-center"
-        theme={theme.resolved}
+        theme={theme.theme}
         toastOptions={{
           style: {
             background: 'var(--surface-2)',

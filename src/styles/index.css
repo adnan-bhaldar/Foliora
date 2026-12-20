@@ -370,3 +370,40 @@ body {
     background-position: -120% 0;
   }
 }
+
+/* ---------- Theme change: a page turn (see utils/themeTransition.js) ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(root),
+::view-transition-group(theme-fold),
+::view-transition-old(theme-fold),
+::view-transition-new(theme-fold) {
+  animation: none;
+}
+
+.theme-fold {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 350px;
+  height: 100vh;
+  pointer-events: none;
+  view-transition-name: theme-fold;
+}
+
+/* shadow band ahead of the edge when sweeping right to left */
+.theme-fold--forward {
+  background: linear-gradient(90deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.13) 45%, rgb(0 0 0 / 0.4) 93%, rgb(255 255 255 / 0.55) 100%);
+  clip-path: polygon(0 0, 220px 0, 100% 100%, 130px 100%);
+}
+
+/* and when sweeping left to right */
+.theme-fold--back {
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.55) 0%, rgb(0 0 0 / 0.4) 7%, rgb(0 0 0 / 0.13) 55%, rgb(0 0 0 / 0) 100%);
+  clip-path: polygon(130px 0, 100% 0, 220px 100%, 0 100%);
+}

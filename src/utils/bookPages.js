@@ -18,3 +18,19 @@ export function buildBookPages(numPages) {
   }
   return pages;
 }
+
+/**
+ * Where the book will land after a page turn. With a hardcover the cover and the back cover
+ * are shown alone, so a turn from them moves by one page, and every other turn moves by two
+ * (one spread). In single-page mode every turn moves by one page.
+ */
+export function getFlipTarget(current, forward, lastIndex, isPortrait) {
+  if (isPortrait) {
+    return forward ? Math.min(current + 1, lastIndex) : Math.max(current - 1, 0);
+  }
+  if (forward) {
+    return current === 0 ? Math.min(1, lastIndex) : Math.min(current + 2, lastIndex);
+  }
+  if (current <= 1) return 0;
+  return current >= lastIndex ? Math.max(lastIndex - 2, 0) : current - 2;
+}

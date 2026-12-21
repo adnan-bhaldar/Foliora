@@ -160,7 +160,7 @@ body {
   opacity: 0.85;
 }
 
-.paper-stack>* {
+.paper-stack > * {
   position: relative;
   z-index: 1;
 }
@@ -263,7 +263,6 @@ body {
     transform: scale(0.9);
     opacity: 1;
   }
-
   to {
     transform: scale(1.5);
     opacity: 0;
@@ -294,7 +293,6 @@ body {
   from {
     transform: translateX(-110%);
   }
-
   to {
     transform: translateX(260%);
   }
@@ -314,7 +312,6 @@ body {
     opacity: 0;
     transform: translateY(10px) scale(0.985);
   }
-
   to {
     opacity: 1;
     transform: none;
@@ -334,7 +331,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {
@@ -352,7 +348,7 @@ body {
   background: var(--accent-soft);
 }
 
-.progress-bar>span {
+.progress-bar > span {
   display: block;
   height: 100%;
   border-radius: inherit;
@@ -365,7 +361,6 @@ body {
   from {
     background-position: 120% 0;
   }
-
   to {
     background-position: -120% 0;
   }

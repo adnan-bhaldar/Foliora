@@ -1,11 +1,16 @@
-import { forwardRef, memo } from 'react';
+import { forwardRef, memo, useSyncExternalStore } from 'react';
 import { Page } from 'react-pdf';
 import BookCover from './BookCover.jsx';
 import PageLoader from './PageLoader.jsx';
 
+// Sharp on retina screens, but capped so a 3x phone does not allocate 9x the memory.
+const PIXEL_RATIO = Math.min(window.devicePixelRatio || 1, 2);
+
 // react-pageflip requires every page to be a forwardRef component that renders one root element.
 const BookPage = memo(
-  forwardRef(function BookPage({ page, index, lastIndex, width }, ref) {
+  forwardRef(function BookPage({ page, index, lastIndex, width, renderWindow }, ref) {
+    // Re-renders this page alone, and only when it gains or loses its place in the render window.
+    const renderContent = useSyncExternalStore(renderWindow.subscribe, () => renderWindow.isRendered(index));
     const isFront = index === 0;
     const isBack = index === lastIndex;
     const isHard = isFront || isBack;
@@ -15,10 +20,12 @@ const BookPage = memo(
     return (
       <div ref={ref} className="book-page" data-density={isHard ? 'hard' : 'soft'}>
         <div className="book-page__sheet" data-side={side}>
-          {page.type === 'pdf' ? (
+          {/* Pages far from the reader stay as blank paper, so only a few canvases exist at once. */}
+          {renderContent && page.type === 'pdf' ? (
             <Page
               pageNumber={page.pageNumber}
               width={width}
+              devicePixelRatio={PIXEL_RATIO}
               canvasBackground="#fdfbf7"
               renderTextLayer={false}
               renderAnnotationLayer={false}

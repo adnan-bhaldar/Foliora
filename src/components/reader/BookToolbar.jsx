@@ -1,8 +1,9 @@
+import { memo } from 'react';
 import { BookX, ChevronLeft, ChevronRight, Replace } from 'lucide-react';
 import IconButton from '../ui/IconButton.jsx';
 
 // Floating controls under the book. All state comes from the page-flip events in BookReader.
-export default function BookToolbar({
+const BookToolbar = memo(function BookToolbar({
   label,
   total,
   canPrev,
@@ -38,4 +39,6 @@ export default function BookToolbar({
       <IconButton label="Change PDF" icon={Replace} side="top" onClick={onChangePdf} />
     </div>
   );
-}
+});
+
+export default BookToolbar;

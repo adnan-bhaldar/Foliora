@@ -49,3 +49,12 @@ export function describePageRange(pages, index, isPortrait) {
   if (numbers.length === 1) return `Page ${numbers[0]}`;
   return `Pages ${numbers[0]}\u2013${numbers[numbers.length - 1]}`;
 }
+
+/**
+ * Which page positions are on screen when the book rests on `index`:
+ * the cover and back cover show alone, every other position shows a spread of two pages.
+ */
+export function getVisibleRange(index, lastIndex, isPortrait) {
+  const showsSpread = !isPortrait && index > 0 && index < lastIndex;
+  return [index, showsSpread ? index + 1 : index];
+}

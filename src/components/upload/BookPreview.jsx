@@ -22,9 +22,20 @@ export default function BookPreview() {
       });
     };
 
-    window.addEventListener('pointermove', onMove, { passive: true });
+    // Only follow the pointer while the book is on screen, so it never competes with the reader.
+    let listening = false;
+    const setListening = (on) => {
+      if (on === listening) return;
+      listening = on;
+      if (on) window.addEventListener('pointermove', onMove, { passive: true });
+      else window.removeEventListener('pointermove', onMove);
+    };
+    const observer = new IntersectionObserver(([entry]) => setListening(entry.isIntersecting));
+    observer.observe(stage);
+
     return () => {
-      window.removeEventListener('pointermove', onMove);
+      observer.disconnect();
+      setListening(false);
       cancelAnimationFrame(frame);
     };
   }, []);

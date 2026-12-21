@@ -202,7 +202,6 @@
     opacity: 0;
     transform: perspective(2400px) rotateX(14deg) translateY(28px) scale(0.96);
   }
-
   to {
     opacity: 1;
     transform: none;
@@ -289,12 +288,14 @@
   height: 100%;
   pointer-events: none;
   transform: translateX(-50%);
-  background: linear-gradient(90deg,
-      transparent 0%,
-      rgb(20 14 4 / 0.1) 36%,
-      rgb(20 14 4 / 0.34) 50%,
-      rgb(20 14 4 / 0.1) 64%,
-      transparent 100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(20 14 4 / 0.1) 36%,
+    rgb(20 14 4 / 0.34) 50%,
+    rgb(20 14 4 / 0.1) 64%,
+    transparent 100%
+  );
   opacity: 0;
   transition: opacity 0.45s var(--ease);
 }

@@ -3,14 +3,19 @@ import HTMLFlipBook from 'react-pageflip';
 import { Document } from 'react-pdf';
 import { PDF_DOCUMENT_OPTIONS } from '../../services/pdf/pdfWorker.js';
 import { useBookDimensions } from '../../hooks/useBookDimensions.js';
-import { buildBookPages, describePageRange, getFlipTarget } from '../../utils/bookPages.js';
+import { buildBookPages, describePageRange, getFlipTarget, getVisibleRange } from '../../utils/bookPages.js';
 import { buildPaperStack } from '../../utils/bookStack.js';
+import { createRenderWindow } from '../../utils/renderWindow.js';
 import BookPage from './BookPage.jsx';
 import BookToolbar from './BookToolbar.jsx';
 import { BookSkeleton } from './PageLoader.jsx';
 
 // One page turn takes this long. The book's slide and shadows are timed to match.
 const FLIP_MS = 1000;
+// Pages kept ready on each side of what is on screen, and how long to wait before preparing them
+// (so the pages being looked at always get the renderer first).
+const PRELOAD_PAGES = 2;
+const PRELOAD_DELAY_MS = 350;
 
 function BookStage({ numPages, pageAspect, onChangePdf }) {
   const stageRef = useRef(null);
@@ -22,6 +27,8 @@ function BookStage({ numPages, pageAspect, onChangePdf }) {
   const [settledIndex, setSettledIndex] = useState(0);
   const [targetIndex, setTargetIndex] = useState(null);
   const [stackIndex, setStackIndex] = useState(0);
+  const [warmRange, setWarmRange] = useState(null);
+  const renderWindow = useMemo(() => createRenderWindow(), []);
   const { pageWidth, pageHeight, isPortrait } = useBookDimensions(stageRef, pageAspect);
 
   const pages = useMemo(() => buildBookPages(numPages), [numPages]);
@@ -136,13 +143,44 @@ function BookStage({ numPages, pageAspect, onChangePdf }) {
     [numPages, stackIndex, lastIndex],
   );
 
-  // Created once per size so the flip engine is not asked to reload every page after each turn.
+  // Which pages need real content: what is on screen now, plus where a turn is heading.
+  const settledRange = getVisibleRange(settledIndex, lastIndex, isPortrait);
+  const targetRange = targetIndex === null ? settledRange : getVisibleRange(targetIndex, lastIndex, isPortrait);
+  const needStart = Math.min(settledRange[0], targetRange[0]);
+  let needEnd = Math.max(settledRange[1], targetRange[1]);
+  // Closing the book jumps the engine to the first spread before it closes the cover.
+  if (targetIndex === 0) needEnd = Math.max(needEnd, isPortrait ? 1 : 2);
+  const keepStart = Math.max(0, needStart - PRELOAD_PAGES);
+  const keepEnd = Math.min(lastIndex, needEnd + PRELOAD_PAGES);
+
+  // Neighbouring pages are prepared a moment later, once the visible ones have been drawn.
+  useEffect(() => {
+    const timer = setTimeout(() => setWarmRange([keepStart, keepEnd]), PRELOAD_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [keepStart, keepEnd]);
+
+  const warmStart = warmRange ? Math.max(warmRange[0], keepStart) : 1;
+  const warmEnd = warmRange ? Math.min(warmRange[1], keepEnd) : 0;
+
+  // Pages listen to this store and draw (or free) their own canvas.
+  useEffect(() => {
+    renderWindow.set({ needStart, needEnd, warmStart, warmEnd });
+  }, [renderWindow, needStart, needEnd, warmStart, warmEnd]);
+
+  // The page elements never change after they are built, so the flip engine is never asked to reload.
   const pageElements = useMemo(
     () =>
       pages.map((page, index) => (
-        <BookPage key={page.key} page={page} index={index} lastIndex={lastIndex} width={pageWidth} />
+        <BookPage
+          key={page.key}
+          page={page}
+          index={index}
+          lastIndex={lastIndex}
+          width={pageWidth}
+          renderWindow={renderWindow}
+        />
       )),
-    [pages, lastIndex, pageWidth],
+    [pages, lastIndex, pageWidth, renderWindow],
   );
 
   // A closed book rests under its cover, so the spread slides to keep the cover centred.
@@ -231,14 +269,19 @@ function BookStage({ numPages, pageAspect, onChangePdf }) {
 }
 
 export default function BookReader({ source, doc, onProgress, onLoaded, onError, onChangePdf }) {
+  const sourceId = source.id;
+  const handleProgress = useCallback((progress) => onProgress(sourceId, progress), [onProgress, sourceId]);
+  const handleLoaded = useCallback((pdf) => onLoaded(sourceId, pdf), [onLoaded, sourceId]);
+  const handleError = useCallback((error) => onError(sourceId, error), [onError, sourceId]);
+
   return (
     <Document
-      key={source.id}
+      key={sourceId}
       file={source.fileUrl}
       options={PDF_DOCUMENT_OPTIONS}
-      onLoadProgress={(progress) => onProgress(source.id, progress)}
-      onLoadSuccess={(pdf) => onLoaded(source.id, pdf)}
-      onLoadError={(error) => onError(source.id, error)}
+      onLoadProgress={handleProgress}
+      onLoadSuccess={handleLoaded}
+      onLoadError={handleError}
       loading={<BookSkeleton />}
       error={null}
       noData={null}

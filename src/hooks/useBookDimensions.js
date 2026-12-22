@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
 
-const STAGE_PADDING_X = 40;
-const STAGE_PADDING_Y = 150; // leaves room under the book for the floating toolbar
-const SINGLE_PAGE_BREAKPOINT = 720;
+const SINGLE_PAGE_BREAKPOINT = 720; // narrower than this: one page at a time
+const TALL_SCREEN_LIMIT = 1100; // tablets held upright also read better one page at a time
 const MAX_PAGE_WIDTH = 600;
 const RESIZE_DEBOUNCE_MS = 160;
 
 const EMPTY = { pageWidth: 0, pageHeight: 0, isPortrait: false };
 
 /**
- * Measures the reading area and returns the largest page size that keeps the PDF's
- * proportions and fits comfortably: two pages side by side on wide screens, one page on narrow ones.
+ * Measures the reading area and returns the largest page size that keeps the PDF's proportions
+ * and fits inside it: two pages side by side when there is room, one page on phones and on
+ * tablets held upright. Space is left under the book for the floating toolbar.
  */
 export function useBookDimensions(containerRef, pageAspect) {
   const [dimensions, setDimensions] = useState(EMPTY);
@@ -21,9 +21,12 @@ export function useBookDimensions(containerRef, pageAspect) {
 
     const measure = () => {
       const { width, height } = element.getBoundingClientRect();
-      const availableWidth = Math.max(0, width - STAGE_PADDING_X);
-      const availableHeight = Math.max(0, height - STAGE_PADDING_Y);
-      const isPortrait = width < SINGLE_PAGE_BREAKPOINT;
+      const paddingX = width < 480 ? 16 : 40;
+      // room under the book for its shadow, the gap and the toolbar
+      const paddingY = height < 520 ? 92 : 124;
+      const availableWidth = Math.max(0, width - paddingX);
+      const availableHeight = Math.max(0, height - paddingY);
+      const isPortrait = width < SINGLE_PAGE_BREAKPOINT || (width < TALL_SCREEN_LIMIT && height > width * 1.05);
 
       let pageHeight = isPortrait
         ? Math.min(availableHeight, availableWidth / pageAspect)

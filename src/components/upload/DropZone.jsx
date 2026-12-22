@@ -44,8 +44,20 @@ export default function DropZone({ status, error, pendingName, onFile, onReject,
   };
 
   let icon = <FileUp aria-hidden="true" className="h-7 w-7" strokeWidth={1.6} />;
-  let title = 'Drop your PDF here';
-  let detail = `PDF files up to ${formatBytes(MAX_PDF_BYTES)}`;
+  const limit = `PDF files up to ${formatBytes(MAX_PDF_BYTES)}`;
+  // Nothing can be dragged onto a phone, so touch screens are asked to choose a file instead.
+  let title = (
+    <>
+      <span className="[@media(pointer:coarse)]:hidden">Drop your PDF here</span>
+      <span className="hidden [@media(pointer:coarse)]:inline">Choose your PDF</span>
+    </>
+  );
+  let detail = (
+    <>
+      <span className="[@media(pointer:coarse)]:hidden">{limit}</span>
+      <span className="hidden [@media(pointer:coarse)]:inline">Pick a file from your device. {limit}.</span>
+    </>
+  );
   let action = <span className="mt-4 inline-flex h-11 items-center rounded-full bg-accent px-6 text-sm font-medium text-accent-ink shadow-[0_10px_24px_-12px_var(--accent)]">Browse files</span>;
 
   if (dragging) {

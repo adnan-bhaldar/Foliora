@@ -36,18 +36,28 @@ export function getFlipTarget(current, forward, lastIndex, isPortrait) {
 }
 
 /**
- * Describes which PDF pages are showing, e.g. "Page 4" or "Pages 4\u20135".
- * Blank endpapers have no PDF page number, so they are left out.
+ * Describes which PDF pages are showing. Blank endpapers have no PDF page number, so they are
+ * left out. `label` reads "Page 4" or "Pages 4\u20135"; `short` is the compact form for small screens.
  */
-export function describePageRange(pages, index, isPortrait) {
+export function describePages(pages, index, isPortrait) {
   const visible = [pages[index]];
   const showsSpread = !isPortrait && index > 0 && index < pages.length - 1;
   if (showsSpread) visible.push(pages[index + 1]);
 
   const numbers = visible.filter((page) => page?.type === 'pdf').map((page) => page.pageNumber);
-  if (numbers.length === 0) return 'Blank page';
-  if (numbers.length === 1) return `Page ${numbers[0]}`;
-  return `Pages ${numbers[0]}\u2013${numbers[numbers.length - 1]}`;
+  if (numbers.length === 0) return { label: 'Blank page', short: '\u2013' };
+  if (numbers.length === 1) return { label: `Page ${numbers[0]}`, short: `${numbers[0]}` };
+  const range = `${numbers[0]}\u2013${numbers[numbers.length - 1]}`;
+  return { label: `Pages ${range}`, short: range };
+}
+
+/**
+ * After the layout switches (for example a phone is turned sideways), a position that cannot start
+ * a spread is moved back to the page that can: spreads always begin on an odd position.
+ */
+export function normalizeIndex(index, isPortrait, lastIndex) {
+  if (isPortrait || index <= 0 || index >= lastIndex) return index;
+  return index % 2 === 0 ? index - 1 : index;
 }
 
 /**

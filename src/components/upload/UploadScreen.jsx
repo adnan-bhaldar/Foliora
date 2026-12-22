@@ -144,11 +144,14 @@ export default function UploadScreen({ pdf }) {
         aria-labelledby="book-heading"
         className="mx-auto w-full max-w-7xl scroll-mt-4 px-5 pb-24 sm:px-8"
       >
-        <div className="border-t border-line pt-10 text-center">
+        <div className="border-t border-line pt-10 text-center [@media(max-height:520px)]:hidden">
           <h2 id="book-heading" className="serif-title text-3xl text-ink">
             Your book
           </h2>
-          <p className="mt-1.5 text-ink-2">Drag a page corner, click a page, or use the arrow keys to turn it.</p>
+          <p className="mt-1.5 text-ink-2">
+            <span className="[@media(pointer:coarse)]:hidden">Drag a page corner, click a page, or use the arrow keys to turn it.</span>
+            <span className="hidden [@media(pointer:coarse)]:inline">Swipe the page or tap its edge to turn it.</span>
+          </p>
         </div>
         <Suspense fallback={<BookSkeleton />}>
           <BookReader

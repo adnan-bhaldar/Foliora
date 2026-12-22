@@ -3,7 +3,7 @@ import HTMLFlipBook from 'react-pageflip';
 import { Document } from 'react-pdf';
 import { PDF_DOCUMENT_OPTIONS } from '../../services/pdf/pdfWorker.js';
 import { useBookDimensions } from '../../hooks/useBookDimensions.js';
-import { buildBookPages, describePageRange, getFlipTarget, getVisibleRange } from '../../utils/bookPages.js';
+import { buildBookPages, describePages, getFlipTarget, getVisibleRange, normalizeIndex } from '../../utils/bookPages.js';
 import { buildPaperStack } from '../../utils/bookStack.js';
 import { createRenderWindow } from '../../utils/renderWindow.js';
 import BookPage from './BookPage.jsx';
@@ -16,6 +16,8 @@ const FLIP_MS = 1000;
 // (so the pages being looked at always get the renderer first).
 const PRELOAD_PAGES = 2;
 const PRELOAD_DELAY_MS = 350;
+// Fingers are less precise than a mouse, so a touch drag must travel a little further to turn a page.
+const SWIPE_DISTANCE = window.matchMedia('(pointer: coarse)').matches ? 30 : 20;
 
 function BookStage({ numPages, pageAspect, onChangePdf }) {
   const stageRef = useRef(null);
@@ -24,7 +26,7 @@ function BookStage({ numPages, pageAspect, onChangePdf }) {
   // Set when the toolbar jumps somewhere the turn logic can't infer (Close Book).
   const forcedTarget = useRef(null);
   // settled: the page the book is resting on. target: where it is heading while a page is turning.
-  const [settledIndex, setSettledIndex] = useState(0);
+  const [settledRaw, setSettledRaw] = useState(0);
   const [targetIndex, setTargetIndex] = useState(null);
   const [stackIndex, setStackIndex] = useState(0);
   const [warmRange, setWarmRange] = useState(null);
@@ -33,10 +35,12 @@ function BookStage({ numPages, pageAspect, onChangePdf }) {
 
   const pages = useMemo(() => buildBookPages(numPages), [numPages]);
   const lastIndex = pages.length - 1;
+  // After a rotation the layout changes, so the resting position is re-aligned to the new layout.
+  const settledIndex = normalizeIndex(settledRaw, isPortrait, lastIndex);
 
   const handleFlip = useCallback((event) => {
     clearTimeout(stackTimer.current);
-    setSettledIndex(event.data);
+    setSettledRaw(event.data);
     setStackIndex(event.data);
   }, []);
 
@@ -62,7 +66,7 @@ function BookStage({ numPages, pageAspect, onChangePdf }) {
         clearTimeout(stackTimer.current);
         const resting = flip.getCurrentPageIndex();
         setTargetIndex(null);
-        setSettledIndex(resting);
+        setSettledRaw(resting);
         setStackIndex(resting);
       }
     },
@@ -97,7 +101,7 @@ function BookStage({ numPages, pageAspect, onChangePdf }) {
   // Toolbar state: the book is the single source of truth, the buttons only ask it to turn.
   const canPrev = pageIndex > 0;
   const canNext = pageIndex < lastIndex;
-  const pageLabel = describePageRange(pages, pageIndex, isPortrait);
+  const pageText = describePages(pages, pageIndex, isPortrait);
 
   const goNext = useCallback(() => flipRef.current?.pageFlip()?.flipNext(), []);
   const goPrev = useCallback(() => flipRef.current?.pageFlip()?.flipPrev(), []);
@@ -236,7 +240,7 @@ function BookStage({ numPages, pageAspect, onChangePdf }) {
               mobileScrollSupport
               clickEventForward={false}
               disableFlipByClick={false}
-              swipeDistance={20}
+              swipeDistance={SWIPE_DISTANCE}
               autoSize={false}
               startZIndex={0}
               renderOnlyPageLengthChange
@@ -253,7 +257,8 @@ function BookStage({ numPages, pageAspect, onChangePdf }) {
 
       {pageWidth > 0 && (
         <BookToolbar
-          label={pageLabel}
+          label={pageText.label}
+          shortLabel={pageText.short}
           total={numPages}
           canPrev={canPrev}
           canNext={canNext}

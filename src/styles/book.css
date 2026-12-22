@@ -186,10 +186,18 @@
    ===================================================================== */
 .reader {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
   width: 100%;
-  height: clamp(540px, calc(100dvh - 170px), 940px);
+  height: clamp(320px, calc(100vh - 170px), 940px);
+  /* svh stays steady when a phone's address bar slides away, so the book is not rebuilt as you scroll */
+  height: clamp(320px, calc(100svh - 170px), 940px);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
 .reader-enter {
@@ -202,6 +210,7 @@
     opacity: 0;
     transform: perspective(2400px) rotateX(14deg) translateY(28px) scale(0.96);
   }
+
   to {
     opacity: 1;
     transform: none;
@@ -288,14 +297,12 @@
   height: 100%;
   pointer-events: none;
   transform: translateX(-50%);
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgb(20 14 4 / 0.1) 36%,
-    rgb(20 14 4 / 0.34) 50%,
-    rgb(20 14 4 / 0.1) 64%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgb(20 14 4 / 0.1) 36%,
+      rgb(20 14 4 / 0.34) 50%,
+      rgb(20 14 4 / 0.1) 64%,
+      transparent 100%);
   opacity: 0;
   transition: opacity 0.45s var(--ease);
 }
@@ -497,15 +504,13 @@
    Floating toolbar (Phase 5)
    ===================================================================== */
 .reader-toolbar {
-  position: absolute;
-  bottom: 6px;
-  left: 50%;
+  position: relative;
   z-index: 20;
+  flex: none;
   display: flex;
   align-items: center;
   gap: 2px;
   padding: 5px;
-  transform: translateX(-50%);
   border: 1px solid var(--line);
   border-radius: 9999px;
   background: var(--surface-2);
@@ -534,5 +539,53 @@
     min-width: 7.5rem;
     padding: 0 0.25rem;
     font-size: 0.8125rem;
+  }
+}
+
+
+/* =====================================================================
+   Responsive and touch (Phase 7)
+   ===================================================================== */
+/* Phone held sideways: the book takes the whole screen and the heading steps aside. */
+@media (max-height: 520px) {
+  .reader {
+    gap: 14px;
+    height: calc(100vh - 24px);
+    height: calc(100svh - 24px);
+  }
+}
+
+.reader-toolbar__short {
+  display: none;
+}
+
+@media (max-width: 440px) {
+  .reader-toolbar {
+    gap: 0;
+    padding: 4px;
+  }
+
+  .reader-toolbar__label {
+    min-width: 5.75rem;
+    padding: 0 0.25rem;
+    font-size: 0.8125rem;
+  }
+
+  .reader-toolbar__short {
+    display: inline;
+  }
+
+  /* the long wording stays in the page for screen readers, just not on screen */
+  .reader-toolbar__long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .reader-toolbar__divider {
+    margin: 0 0.125rem;
   }
 }

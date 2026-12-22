@@ -64,12 +64,15 @@ export default function UploadScreen({ pdf }) {
   );
 
   // Back to the upload screen and straight into the file chooser.
-  const handleChangePdf = useCallback(() => {
-    reset();
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-    openPicker();
-  }, [reset, openPicker]);
+  const handleChangePdf = useCallback(
+    (openChooser = true) => {
+      reset();
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      if (openChooser) openPicker();
+    },
+    [reset, openPicker],
+  );
 
   const handleReject = useCallback(
     (message) => {

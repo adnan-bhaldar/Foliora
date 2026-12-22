@@ -8,10 +8,11 @@ import { buildPaperStack } from '../../utils/bookStack.js';
 import { createRenderWindow } from '../../utils/renderWindow.js';
 import BookPage from './BookPage.jsx';
 import BookToolbar from './BookToolbar.jsx';
+import PasswordPrompt from './PasswordPrompt.jsx';
 import { BookSkeleton } from './PageLoader.jsx';
 
 // One page turn takes this long. The book's slide and shadows are timed to match.
-const FLIP_MS = 1000;
+const FLIP_MS = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 1000;
 // Pages kept ready on each side of what is on screen, and how long to wait before preparing them
 // (so the pages being looked at always get the renderer first).
 const PRELOAD_PAGES = 2;
@@ -275,8 +276,18 @@ function BookStage({ numPages, pageAspect, onChangePdf }) {
 
 export default function BookReader({ source, doc, onProgress, onLoaded, onError, onChangePdf }) {
   const sourceId = source.id;
+  const [passwordRequest, setPasswordRequest] = useState(null);
   const handleProgress = useCallback((progress) => onProgress(sourceId, progress), [onProgress, sourceId]);
-  const handleLoaded = useCallback((pdf) => onLoaded(sourceId, pdf), [onLoaded, sourceId]);
+  const handleLoaded = useCallback(
+    (pdf) => {
+      setPasswordRequest(null);
+      return onLoaded(sourceId, pdf);
+    },
+    [onLoaded, sourceId],
+  );
+  // pdf.js asks for the password here (reason 2 means the last attempt was wrong).
+  const handlePassword = useCallback((submit, reason) => setPasswordRequest({ submit, incorrect: reason === 2 }), []);
+  const handleCancelPassword = useCallback(() => onChangePdf(false), [onChangePdf]);
   const handleError = useCallback((error) => onError(sourceId, error), [onError, sourceId]);
 
   return (
@@ -287,7 +298,26 @@ export default function BookReader({ source, doc, onProgress, onLoaded, onError,
       onLoadProgress={handleProgress}
       onLoadSuccess={handleLoaded}
       onLoadError={handleError}
-      loading={<BookSkeleton />}
+      onPassword={handlePassword}
+      // Suspense mode would swap the whole reader for the page-level placeholder while loading,
+      // which would hide the password screen.
+      suspense={false}
+      loading={
+        passwordRequest ? (
+          <PasswordPrompt
+            key={passwordRequest.incorrect ? 'retry' : 'first'}
+            name={source.name}
+            incorrect={passwordRequest.incorrect}
+            onSubmit={(password) => {
+              passwordRequest.submit(password);
+              setPasswordRequest(null);
+            }}
+            onCancel={handleCancelPassword}
+          />
+        ) : (
+          <BookSkeleton />
+        )
+      }
       error={null}
       noData={null}
     >

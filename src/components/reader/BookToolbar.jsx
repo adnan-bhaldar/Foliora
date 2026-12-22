@@ -44,7 +44,7 @@ const BookToolbar = memo(function BookToolbar({
       />
       <span className="reader-toolbar__divider" aria-hidden="true" />
       <IconButton label="Close book" icon={BookX} side="top" disabled={!canClose} onClick={onClose} />
-      <IconButton label="Change PDF" icon={Replace} side="top" onClick={onChangePdf} />
+      <IconButton label="Change PDF" icon={Replace} side="top" onClick={() => onChangePdf(true)} />
     </div>
   );
 });

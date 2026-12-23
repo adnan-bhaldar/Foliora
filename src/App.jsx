@@ -1,13 +1,21 @@
+import { useEffect } from 'react';
 import { Toaster } from 'sonner';
 import Header from './components/layout/Header.jsx';
 import Footer from './components/layout/Footer.jsx';
 import UploadScreen from './components/upload/UploadScreen.jsx';
 import { useTheme } from './hooks/useTheme.js';
 import { usePdfDocument } from './hooks/usePdfDocument.js';
+import { stripPdfExtension } from './utils/pdfUtils.js';
 
 export default function App() {
   const theme = useTheme();
   const pdf = usePdfDocument();
+
+  // The browser tab shows the document's own title while a book is open.
+  const bookTitle = pdf.status === 'ready' ? (pdf.doc.title ?? stripPdfExtension(pdf.source.name)) : null;
+  useEffect(() => {
+    document.title = bookTitle ? `${bookTitle} | Foliora` : 'Foliora | Read beyond the page.';
+  }, [bookTitle]);
 
   return (
     <div className="relative flex min-h-dvh flex-col">

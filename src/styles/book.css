@@ -192,9 +192,9 @@
   justify-content: center;
   gap: 34px;
   width: 100%;
-  height: clamp(320px, calc(100vh - 170px), 940px);
+  height: clamp(360px, calc(100vh - 164px), 980px);
   /* svh stays steady when a phone's address bar slides away, so the book is not rebuilt as you scroll */
-  height: clamp(320px, calc(100svh - 170px), 940px);
+  height: clamp(360px, calc(100svh - 164px), 980px);
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   user-select: none;
@@ -550,8 +550,8 @@
 @media (max-height: 520px) {
   .reader {
     gap: 14px;
-    height: calc(100vh - 24px);
-    height: calc(100svh - 24px);
+    height: calc(100vh - 64px);
+    height: calc(100svh - 64px);
   }
 }
 

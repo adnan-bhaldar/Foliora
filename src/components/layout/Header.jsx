@@ -18,7 +18,7 @@ function LogoMark() {
 
 export default function Header({ theme }) {
   return (
-    <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 sm:px-8 sm:py-7">
+    <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 sm:px-8 sm:py-7 [@media(max-height:520px)]:py-2">
       <a href="/" className="inline-flex items-center gap-3" aria-label="Foliora home">
         <LogoMark />
         <span className="serif-title text-[1.7rem] leading-none text-ink">Foliora</span>

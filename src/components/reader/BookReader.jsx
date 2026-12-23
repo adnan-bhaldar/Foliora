@@ -315,7 +315,7 @@ export default function BookReader({ source, doc, onProgress, onLoaded, onError,
             onCancel={handleCancelPassword}
           />
         ) : (
-          <BookSkeleton />
+          <BookSkeleton progress={doc.progress ?? 0} />
         )
       }
       error={null}
@@ -324,7 +324,7 @@ export default function BookReader({ source, doc, onProgress, onLoaded, onError,
       {doc.numPages && doc.pageAspect ? (
         <BookStage numPages={doc.numPages} pageAspect={doc.pageAspect} onChangePdf={onChangePdf} />
       ) : (
-        <BookSkeleton />
+        <BookSkeleton progress={doc.progress ?? 0} />
       )}
     </Document>
   );

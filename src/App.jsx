@@ -18,7 +18,7 @@ export default function App() {
   }, [bookTitle]);
 
   return (
-    <div className="relative flex min-h-dvh flex-col">
+    <div className="relative flex min-h-dvh flex-col overflow-clip">
       <div className="ambient" aria-hidden="true" />
       <Header theme={theme} />
       <main className="flex-1">

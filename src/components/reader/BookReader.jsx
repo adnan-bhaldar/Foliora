@@ -3,6 +3,7 @@ import HTMLFlipBook from 'react-pageflip';
 import { Document } from 'react-pdf';
 import { PDF_DOCUMENT_OPTIONS } from '../../services/pdf/pdfWorker.js';
 import { useBookDimensions } from '../../hooks/useBookDimensions.js';
+import { usePageSound } from '../../hooks/usePageSound.js';
 import { buildBookPages, describePages, getFlipTarget, getVisibleRange, normalizeIndex } from '../../utils/bookPages.js';
 import { buildPaperStack } from '../../utils/bookStack.js';
 import { createRenderWindow } from '../../utils/renderWindow.js';
@@ -23,6 +24,7 @@ const SWIPE_DISTANCE = window.matchMedia('(pointer: coarse)').matches ? 30 : 20;
 function BookStage({ numPages, pageAspect, onChangePdf }) {
   const stageRef = useRef(null);
   const flipRef = useRef(null);
+  const pageSound = usePageSound();
   const stackTimer = useRef(0);
   // Set when the toolbar jumps somewhere the turn logic can't infer (Close Book).
   const forcedTarget = useRef(null);
@@ -46,11 +48,18 @@ function BookStage({ numPages, pageAspect, onChangePdf }) {
   }, []);
 
   // Starts the book sliding and re-balancing its paper while a page is still in the air.
-  const beginTurn = useCallback((target) => {
-    setTargetIndex(target);
-    clearTimeout(stackTimer.current);
-    stackTimer.current = setTimeout(() => setStackIndex(target), FLIP_MS * 0.5);
-  }, []);
+  const playTurn = pageSound.play;
+  const beginTurn = useCallback(
+    (target, from) => {
+      // Anything that involves the front or back cover is a board, so it sounds heavier.
+      const heavy = [target, from].some((index) => index === 0 || index === lastIndex);
+      playTurn({ heavy, duration: FLIP_MS / 1000 });
+      setTargetIndex(target);
+      clearTimeout(stackTimer.current);
+      stackTimer.current = setTimeout(() => setStackIndex(target), FLIP_MS * 0.5);
+    },
+    [playTurn, lastIndex],
+  );
 
   const handleChangeState = useCallback(
     (event) => {
@@ -60,7 +69,8 @@ function BookStage({ numPages, pageAspect, onChangePdf }) {
       if (event.data === 'flipping') {
         // A click or a Previous/Next button started the turn.
         const forward = flip.getRender().getDirection() === 0;
-        beginTurn(forcedTarget.current ?? getFlipTarget(flip.getCurrentPageIndex(), forward, lastIndex, isPortrait));
+        const from = flip.getCurrentPageIndex();
+        beginTurn(forcedTarget.current ?? getFlipTarget(from, forward, lastIndex, isPortrait), from);
       } else if (event.data === 'read') {
         forcedTarget.current = null;
         // Back at rest. If a drag was let go without turning, this undoes the early move.
@@ -85,7 +95,8 @@ function BookStage({ numPages, pageAspect, onChangePdf }) {
       const position = flip.getFlipController().calc?.getPosition?.();
       if (!position || position.x > 0) return;
       const forward = flip.getRender().getDirection() === 0;
-      beginTurn(getFlipTarget(flip.getCurrentPageIndex(), forward, lastIndex, isPortrait));
+      const from = flip.getCurrentPageIndex();
+      beginTurn(getFlipTarget(from, forward, lastIndex, isPortrait), from);
     };
     window.addEventListener('mouseup', onRelease, true);
     window.addEventListener('touchend', onRelease, true);
@@ -111,14 +122,14 @@ function BookStage({ numPages, pageAspect, onChangePdf }) {
     const flip = flipRef.current?.pageFlip();
     if (!flip) return;
     forcedTarget.current = 0;
-    beginTurn(0);
+    beginTurn(0, pageIndex);
     flip.flip(0);
     // If the engine declined (for example, it was busy), undo the early move.
     if (flip.getState() !== 'flipping') {
       forcedTarget.current = null;
       setTargetIndex(null);
     }
-  }, [beginTurn]);
+  }, [beginTurn, pageIndex]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -268,6 +279,8 @@ function BookStage({ numPages, pageAspect, onChangePdf }) {
           onNext={goNext}
           onClose={closeBook}
           onChangePdf={onChangePdf}
+          soundOn={pageSound.enabled}
+          onToggleSound={pageSound.toggle}
         />
       )}
     </div>

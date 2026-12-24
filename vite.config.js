@@ -12,4 +12,8 @@ const pdfjsAssets = ['cmaps', 'standard_fonts', 'iccs', 'wasm'].map((folder) => 
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), viteStaticCopy({ targets: pdfjsAssets })],
+  build: {
+    // The PDF engine is one large chunk by nature. It only downloads after a PDF is chosen.
+    chunkSizeWarningLimit: 900,
+  },
 });

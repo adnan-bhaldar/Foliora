@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { BookX, ChevronLeft, ChevronRight, Replace } from 'lucide-react';
+import { BookX, ChevronLeft, ChevronRight, Replace, Volume2, VolumeX } from 'lucide-react';
 import IconButton from '../ui/IconButton.jsx';
 
 // Floating controls under the book. All state comes from the page-flip events in BookReader.
@@ -14,6 +14,8 @@ const BookToolbar = memo(function BookToolbar({
   onNext,
   onClose,
   onChangePdf,
+  soundOn,
+  onToggleSound,
 }) {
   return (
     <div className="reader-toolbar" role="toolbar" aria-label="Book controls">
@@ -43,6 +45,13 @@ const BookToolbar = memo(function BookToolbar({
         onClick={onNext}
       />
       <span className="reader-toolbar__divider" aria-hidden="true" />
+      <IconButton
+        label={soundOn ? 'Turn page sound off' : 'Turn page sound on'}
+        icon={soundOn ? Volume2 : VolumeX}
+        side="top"
+        aria-pressed={soundOn}
+        onClick={onToggleSound}
+      />
       <IconButton label="Close book" icon={BookX} side="top" disabled={!canClose} onClick={onClose} />
       <IconButton label="Change PDF" icon={Replace} side="top" onClick={() => onChangePdf(true)} />
     </div>

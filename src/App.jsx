@@ -17,6 +17,7 @@ export default function App() {
     document.title = bookTitle ? `${bookTitle} | Foliora` : 'Foliora | Read beyond the page.';
   }, [bookTitle]);
 
+  // overflow-clip: a turning page swings past the screen edge, and that must not add scroll height.
   return (
     <div className="relative flex min-h-dvh flex-col overflow-clip">
       <div className="ambient" aria-hidden="true" />
